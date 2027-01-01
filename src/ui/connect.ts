@@ -1,7 +1,7 @@
 // "Connect AI" and Settings modals.
 import { openVaultManager } from "./vaults";
 import { openSyncPanel } from "./sync";
-import { api, isWeb } from "../api";
+import { api, canCount, count, isWeb } from "../api";
 import { pickVaultFolder, setTheme } from "./actions";
 import { esc, h, icon } from "./icons";
 import { modal } from "./modal";
@@ -147,6 +147,14 @@ export function openSettings() {
     openSyncPanel();
   };
   m.body.appendChild(row("Sync", "Keep this vault in sync across devices through your own Google Drive.", sy));
+  if (canCount)
+    m.body.appendChild(
+      row(
+        "Anonymous count",
+        "Counts how the app is used. Never your notes.",
+        seg([["on", "On"], ["off", "Off"]], count.off ? "off" : "on", (v) => { count.off = v === "off"; })
+      )
+    );
   const close = h<HTMLButtonElement>(`<button class="btn">Close</button>`);
   close.onclick = () => m.close();
   m.foot.appendChild(close);

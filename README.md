@@ -19,7 +19,7 @@
 
 Windows may say “Windows protected your PC”, because the app is new and not signed yet. Choose **More info**, then **Run anyway**.
 
-sekanote is free, with no account to make, no ads and no tracking. Read the [privacy page](https://sekadev.pages.dev/privacy).
+sekanote is free, with no account to make and no ads. An [anonymous count](src/count.js) shows how the app is used, never your notes. You can turn it off in Settings, and a copy you build yourself sends nothing. Read the [privacy page](https://sekadev.pages.dev/privacy).
 
 ## How it's made
 

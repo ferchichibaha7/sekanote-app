@@ -3,7 +3,7 @@ import { openVaultManager } from "./ui/vaults";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./styles.css";
-import { api, isWeb } from "./api";
+import { api, count, isWeb } from "./api";
 import {
   copyMarkdown,
   currentDir,
@@ -55,6 +55,7 @@ async function start() {
   await loadIcons();
   applyViewPrefs();
   buildShell();
+  count.start();
 }
 
 function buildShell() {

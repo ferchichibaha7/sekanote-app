@@ -1,6 +1,6 @@
 [package]
 name = "mymind"
-version = "0.6.0"
+version = "0.6.1"
 description = "A fast, beautiful markdown knowledge base for humans and AIs"
 edition = "2021"
 license = "AGPL-3.0-only"

@@ -1,5 +1,5 @@
 // Daily notes with templates: `Daily/YYYY-MM-DD.md`, created from `Templates/Daily.md` when it exists.
-import { api } from "../api";
+import { api, count } from "../api";
 import { markOwnWrite, state } from "../ui/state";
 import { expandTemplate } from "./text-core";
 import { ymd } from "./tasks-core";
@@ -47,6 +47,7 @@ export async function ensureDaily(date = new Date()): Promise<string> {
   const isToday = ymd(date) === ymd(new Date());
   if (tpl === null && isToday) {
     const p = await api.dailyNote();
+    count.did("note");
     markOwnWrite(p);
     return p;
   }
@@ -56,6 +57,7 @@ export async function ensureDaily(date = new Date()): Promise<string> {
   const { text } = expandTemplate(tpl ?? DEFAULT_DAILY, { title: ymd(date), date: when, folder: DAILY_DIR });
   markOwnWrite(path);
   await api.writeNote(path, text);
+  count.did("note");
   markOwnWrite(path);
   return path;
 }

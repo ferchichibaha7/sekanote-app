@@ -1,0 +1,486 @@
+/* =====================================================================
+   mobile.css: phone + tablet (touch) layout. Desktop (mouse) is untouched.
+   Classes are set by src/ui/mobile.ts:
+     is-touch   coarse pointer, or a phone-sized window
+     is-tablet  touch, not phone-sized
+     is-phone   viewport < 600px
+     is-drawer  sidebar is a slide-over drawer (narrow window, or tablet portrait)
+     kb-open    on-screen keyboard up; --kb = its height
+     rotating   layout just switched: no transitions for two frames
+   ===================================================================== */
+
+:root {
+  --kb: 0px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --tap: 44px; /* minimum touch target */
+}
+
+/* ---------- touch (phones + tablets) ---------- */
+body.is-touch {
+  --topbar: 52px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation; /* no double-tap zoom, no 300ms tap delay */
+}
+/* UI chrome never starts a text selection or the long-press callout. */
+body.is-touch .topbar,
+body.is-touch .dock,
+body.is-touch .sidebar,
+body.is-touch .tabs,
+body.is-touch .rpanel-head,
+body.is-touch .mm-ftb,
+body.is-touch .menu,
+body.is-touch button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body.is-touch .workspace {
+  padding-top: var(--safe-t);
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
+}
+body.rotating *,
+body.rotating *::before,
+body.rotating *::after {
+  transition: none !important;
+}
+
+/* 44px targets everywhere you tap. */
+body.is-touch .icon-btn,
+body.is-touch .icon-btn.sm {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: 10px;
+}
+body.is-touch .icon-btn.xs {
+  min-width: 40px;
+  min-height: 40px;
+}
+body.is-touch .sb-caption,
+body.is-touch .pane-head {
+  min-height: 44px;
+}
+body.is-touch .tree-row,
+body.is-touch .tag-row,
+body.is-touch .sb-nav button {
+  height: auto;
+  min-height: var(--tap);
+  font-size: 14.5px;
+}
+body.is-touch .sb-search {
+  min-height: var(--tap);
+  font-size: 14px;
+}
+body.is-touch .tree-row .actions,
+body.is-touch .sb-caption .icon-btn {
+  opacity: 1; /* no hover-only affordances */
+}
+body.is-touch .sb-bottom {
+  padding-bottom: calc(4px + var(--safe-b));
+}
+body.is-touch .tab {
+  height: 40px;
+  font-size: 13.5px;
+  padding-left: 12px;
+}
+body.is-touch .tab .t-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+body.is-touch .tab.active .t-close .x {
+  opacity: 1;
+}
+body.is-touch .menu-item,
+body.is-touch .palette-item {
+  min-height: var(--tap);
+  height: auto;
+  font-size: 14px;
+}
+body.is-touch .btn {
+  min-height: 40px;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+body.is-touch .seg button {
+  min-height: 36px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+body.is-touch kbd,
+body.is-touch .kbd {
+  display: none !important;
+}
+body.is-touch .tooltip {
+  display: none !important;
+}
+/* Pinch zoom stays available where it makes sense. */
+body.is-touch .graph-host,
+body.is-touch .mm-fs {
+  touch-action: none;
+}
+
+/* Pressed feedback replaces hover on touch. */
+body.is-touch .icon-btn:active,
+body.is-touch .tree-row:active,
+body.is-touch .sb-nav button:active,
+body.is-touch .menu-item:active,
+body.is-touch .ftb-btn:active {
+  background: var(--bg-4);
+}
+
+/* ---------- dock = bottom tab bar ---------- */
+body.is-touch .dock {
+  position: absolute;
+  bottom: calc(12px + var(--safe-b) + var(--kb));
+  padding: 5px;
+  gap: 4px;
+  border-radius: 18px;
+  max-width: calc(100% - 24px);
+  border: 0;
+  will-change: transform;
+}
+body.is-touch .dock button {
+  min-width: var(--tap);
+  height: var(--tap);
+  border-radius: 13px;
+}
+body.is-touch .dock-ind {
+  border-radius: 13px;
+}
+body.is-touch .dock.idle {
+  opacity: 1; /* there is no hover on touch, keep the dock reachable */
+  transform: translateX(-50%);
+}
+body.is-touch .dock-div {
+  margin: 0 3px;
+  height: 22px;
+}
+/* Zoom buttons are covered by pinch / Ctrl +/-; keep the bar short on tablets. */
+body.is-touch .dock [data-dock="zin"],
+body.is-touch .dock [data-dock="zout"],
+body.is-touch .dock-zoom {
+  display: none;
+}
+body.is-touch .dock [data-dock="zout"] + .dock-div,
+body.is-touch .dock .dock-zoom + .dock-div,
+body.is-touch .dock [data-dock="zin"] + .dock-div {
+  display: none;
+}
+/* Keyboard up while editing: the bar rides on top of it, smaller. */
+body.is-touch.kb-open .dock {
+  bottom: calc(8px + var(--kb));
+}
+body.is-phone.kb-open .dock {
+  display: none; /* every pixel above the keyboard goes to the text on phones */
+}
+
+/* Toasts above the dock (and the keyboard). */
+body.is-touch .toasts {
+  bottom: calc(80px + var(--safe-b) + var(--kb));
+  right: calc(16px + var(--safe-r));
+}
+
+/* ---------- reading column: comfortable line length on tablets ---------- */
+body.is-tablet .page {
+  width: min(var(--content-width), calc(100% - 2 * clamp(28px, 5vw, 64px)));
+  padding-top: 32px;
+}
+body.is-tablet.is-portrait .page {
+  width: min(var(--content-width), 760px, calc(100% - 2 * clamp(28px, 5vw, 56px)));
+}
+body.is-tablet .mode-split .page {
+  width: calc(100% - 48px);
+}
+
+/* ---------- editor selection toolbar: fits any width ---------- */
+body.is-touch .mm-ftb {
+  max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r));
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 2px;
+  padding: 5px;
+  border-radius: 14px;
+}
+body.is-touch .ftb-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+}
+body.is-touch .ftb-btn.ftb-head {
+  width: auto;
+  padding: 0 10px;
+}
+body.is-phone .mm-ftb .ftb-sep {
+  display: none;
+}
+body.is-touch .mm-plus {
+  width: 36px;
+  height: 36px;
+}
+
+/* ---------- drawer sidebar (phones, narrow windows, tablets in portrait) ---------- */
+body.is-drawer .resizer {
+  display: none;
+}
+body.is-drawer .sidebar {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(86vw, 340px) !important;
+  padding-top: var(--safe-t);
+  padding-left: var(--safe-l);
+  border-right: 1px solid var(--border);
+  box-shadow: 24px 0 60px -30px rgba(0, 0, 0, 0.55);
+  transform: translate3d(0, 0, 0);
+  transition: transform 300ms var(--ease) !important;
+  will-change: transform;
+}
+body.is-tablet.is-drawer .sidebar {
+  width: min(70vw, 360px) !important;
+}
+body.is-drawer .sb-inner {
+  width: 100% !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+body.is-drawer.sb-collapsed .sidebar {
+  transform: translate3d(calc(-100% - 2px), 0, 0);
+  box-shadow: none;
+}
+body.drawer-dragging .sidebar,
+body.drawer-dragging .drawer-scrim {
+  transition: none !important;
+}
+.drawer-scrim {
+  display: none;
+}
+body.is-drawer .drawer-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: var(--scrim, rgba(0, 0, 0, 0.45));
+  opacity: 1;
+  transition: opacity 300ms var(--ease);
+  touch-action: none;
+}
+body.is-drawer.sb-collapsed:not(.drawer-dragging) .drawer-scrim {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The hamburger is always there in drawer mode. */
+body.is-drawer .sb-open {
+  display: inline-flex !important;
+}
+/* In the drawer the "hide sidebar" button just closes it. */
+body.is-drawer .sb-top [data-act="toggle-sb"] {
+  margin-left: auto;
+}
+
+/* ---------- top bar: never scrolls as a whole, tabs scroll inside ---------- */
+body.is-touch .topbar {
+  padding: 0 calc(6px + var(--safe-r)) 0 calc(6px);
+  gap: 4px;
+  overflow: hidden;
+}
+body.is-touch .tabs {
+  min-width: 0;
+  overflow: hidden;
+}
+body.is-touch .tabs-scroll {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+}
+body.is-touch .tab {
+  scroll-snap-align: start;
+}
+body.is-touch .top-actions {
+  gap: 0;
+}
+/* The outline toggle lives in the dock on touch, don't show it twice. */
+body.is-touch .top-actions [data-act="right"] {
+  display: none;
+}
+
+/* ---------- phone ---------- */
+/* Title bar: hamburger + current note only. */
+body.is-phone .tab:not(.active) {
+  display: none;
+}
+body.is-phone .tab.active {
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  max-width: none;
+  flex: 1;
+  padding-left: 6px;
+}
+body.is-phone .tab.active .t-close {
+  display: none;
+}
+body.is-phone .tabs-scroll {
+  flex: 1;
+  mask-image: none;
+}
+body.is-phone .page {
+  width: calc(100% - 36px) !important;
+  padding-top: 18px;
+}
+body.is-phone .editor-host .cm-content,
+body.is-phone .mm-editor .cm-content {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+body.is-phone .nh-title {
+  font-size: 1.85em;
+}
+/* Dock: full-width bottom bar. */
+body.is-phone .dock {
+  left: 10px;
+  right: 10px;
+  max-width: none;
+  transform: none !important;
+  justify-content: space-between;
+}
+body.is-phone .dock [data-dock="width"],
+body.is-phone .dock [data-dock="width"] + .dock-div {
+  display: none;
+}
+body.is-phone .dock.idle {
+  opacity: 1;
+}
+body:not([data-active="note"]).is-phone .dock {
+  transform: translateY(16px) !important;
+}
+
+/* Split view makes no sense on a phone: stack editor over preview. */
+body.is-phone .mode-split .note-body {
+  flex-direction: column;
+}
+body.is-phone .mode-split .editor-pane,
+body.is-phone .mode-split .preview-pane {
+  width: 100% !important;
+  flex: 1 1 50%;
+  border-right: 0;
+}
+
+/* Right panel = full-height sheet from the right (drawer layouts). */
+body.is-drawer .rpanel {
+  top: 0;
+  width: min(88vw, 380px);
+  z-index: 41;
+  padding-top: calc(10px + var(--safe-t));
+  padding-bottom: calc(24px + var(--safe-b));
+}
+
+/* Palette: near the top, full width on phones. */
+body.is-touch .overlay {
+  padding-top: calc(max(10px, 8vh) + var(--safe-t));
+}
+body.is-phone .palette {
+  width: calc(100vw - 16px);
+  max-height: 72vh;
+}
+body.is-touch .palette-input-row input {
+  font-size: 16px; /* also stops Android from zooming into the field */
+}
+
+/* Modals: bottom sheets on phones. */
+body.is-phone .overlay.center,
+body.is-phone .overlay:has(> .modal) {
+  align-items: flex-end;
+  padding: 0;
+}
+body.is-phone .modal {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  max-height: calc(88vh - var(--kb));
+  border-radius: 18px 18px 0 0;
+  padding-bottom: var(--safe-b);
+  margin-bottom: var(--kb);
+  animation: sheetup 280ms var(--ease);
+}
+body.is-phone .modal::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-2);
+  margin: 8px auto 0;
+}
+/* Tablets: centered sheet, kept clear of the keyboard. */
+body.is-tablet .overlay.center,
+body.is-tablet .overlay:has(> .modal) {
+  padding-bottom: var(--kb);
+}
+body.is-tablet .modal {
+  max-height: calc(84vh - var(--kb));
+}
+@keyframes sheetup {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+/* Toasts on phones: full width above the dock. */
+body.is-phone .toasts {
+  left: 12px;
+  right: 12px;
+  align-items: stretch;
+}
+
+/* Welcome screen fits narrow widths. */
+body.is-phone .welcome-inner,
+body.is-phone .welcome > * {
+  max-width: calc(100vw - 32px);
+}
+
+/* ---------- no sticky hover on touch screens ---------- */
+@media (hover: none) {
+  .icon-btn:hover:not(.on) {
+    background: transparent;
+    color: var(--text-3);
+  }
+  .tree-row:hover:not(.active),
+  .tag-row:hover:not(.active),
+  .sb-nav button:hover:not(.active) {
+    background: transparent;
+    color: var(--text-2);
+  }
+  .tab:hover:not(.active) {
+    background: transparent;
+    color: var(--text-3);
+  }
+  .dock button:hover:not(.on) {
+    background: transparent;
+    color: var(--text-2);
+  }
+  .ftb-btn:hover {
+    background: transparent;
+    color: var(--text-2);
+  }
+  .btn.primary:hover {
+    background: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-drawer .sidebar,
+  body.is-drawer .drawer-scrim,
+  body.is-touch .dock,
+  body.is-phone .modal,
+  .dock-ind {
+    transition: none !important;
+    animation: none !important;
+  }
+}

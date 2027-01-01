@@ -1,0 +1,443 @@
+/* mymind editor (CodeMirror 6), design v2: calm paper, one spark. Uses only the shell's CSS variables. */
+
+.mm-editor {
+  height: 100%;
+  font-size: calc(16.5px * var(--zoom, 1));
+  background: transparent;
+}
+
+.mm-editor.cm-focused {
+  outline: none;
+}
+
+.mm-editor .cm-scroller {
+  font-family: var(--font-ui) !important;
+  line-height: 1.75;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-2) transparent;
+}
+.mm-editor .cm-scroller::-webkit-scrollbar { width: 10px; height: 10px; }
+.mm-editor .cm-scroller::-webkit-scrollbar-track { background: transparent; }
+.mm-editor .cm-scroller::-webkit-scrollbar-thumb {
+  background: var(--border-2);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Same column as the reading view: the shell sets --content-width. */
+.mm-editor .cm-content {
+  width: min(var(--content-width, 1080px), 100% - 96px);
+  max-width: none;
+  margin: 0 auto;
+  padding: 24px 0 40vh;
+  box-sizing: border-box;
+  caret-color: var(--accent);
+}
+
+.mm-editor .cm-line {
+  padding: 0;
+}
+
+/* Active line: barely there, only when focused. */
+.mm-editor .cm-activeLine {
+  background: transparent;
+  box-shadow: none;
+}
+.mm-editor.cm-focused .cm-activeLine {
+  background: color-mix(in srgb, var(--bg-3) 40%, transparent);
+  border-radius: 3px;
+}
+
+.mm-editor .cm-cursor,
+.mm-editor .cm-dropCursor {
+  border-left: 2px solid var(--accent) !important;
+}
+
+/* Brackets / search matches */
+.mm-editor .cm-matchingBracket {
+  background: var(--accent-soft);
+  outline: none;
+  border-radius: 2px;
+}
+.mm-editor .cm-searchMatch {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+  border-radius: 2px;
+}
+.mm-editor .cm-searchMatch-selected {
+  background: color-mix(in srgb, var(--warning) 45%, transparent);
+}
+.mm-editor .cm-selectionMatch {
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+}
+
+/* Frontmatter: dimmed, mono, small */
+.mm-editor .cm-frontmatter {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 1.7;
+  color: var(--text-3);
+}
+.mm-editor .cm-frontmatter * {
+  color: var(--text-3) !important;
+  font-size: inherit !important;
+  font-weight: normal !important;
+  background: transparent !important;
+}
+
+/* Fenced code blocks: one quiet surface, no borders */
+.mm-editor .cm-codeblock {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  line-height: 1.65;
+  background: var(--bg-2);
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+.mm-editor .cm-codeblock-first {
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+  padding-top: 6px;
+  color: var(--text-3);
+}
+.mm-editor .cm-codeblock-last {
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+  padding-bottom: 6px;
+  color: var(--text-3);
+}
+.mm-editor .cm-codeblock-first *,
+.mm-editor .cm-codeblock-last * {
+  color: var(--text-3) !important;
+}
+.mm-editor .cm-codeblock span {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* Wiki links and tags: text color only, no chips */
+.mm-editor .cm-wikilink {
+  color: var(--accent-text);
+  text-decoration: none;
+  transition: color var(--dur, 180ms) var(--ease, ease);
+}
+.mm-editor .cm-wikilink * {
+  color: inherit !important;
+}
+.mm-editor .cm-mod-held .cm-wikilink {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  text-underline-offset: 3px;
+}
+.mm-editor .cm-tag-chip {
+  color: var(--text-2);
+}
+
+/* Search panel: minimal bar */
+.mm-editor .cm-panels {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  border: none !important;
+}
+.mm-editor .cm-panels.cm-panels-top {
+  border-bottom: 1px solid var(--border) !important;
+}
+.mm-editor .cm-search {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.mm-editor .cm-search br { display: none; }
+.mm-editor .cm-search input,
+.mm-editor .cm-search button {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 4px 9px;
+  margin: 0;
+  background-image: none;
+  transition: background var(--dur, 180ms) var(--ease, ease), border-color var(--dur, 180ms) var(--ease, ease);
+}
+.mm-editor .cm-search input.cm-textfield { min-width: 180px; }
+.mm-editor .cm-search input:focus {
+  outline: none;
+  border-color: var(--border-2);
+  background: var(--bg-2);
+}
+.mm-editor .cm-search button {
+  color: var(--text-2);
+  cursor: pointer;
+}
+.mm-editor .cm-search button:hover {
+  background: var(--bg-4);
+  color: var(--text);
+}
+.mm-editor .cm-search label {
+  color: var(--text-3);
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.mm-editor .cm-search input[type="checkbox"] {
+  accent-color: var(--accent);
+  padding: 0;
+  min-width: 0;
+}
+.mm-editor .cm-search button[name="close"] {
+  background: transparent;
+  color: var(--text-3);
+  font-size: 16px;
+  margin-left: auto;
+}
+
+/* Autocomplete / slash menu popover */
+@keyframes mm-pop-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mm-editor .cm-tooltip {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  overflow: hidden;
+}
+.mm-editor .cm-tooltip.cm-tooltip-autocomplete {
+  animation: mm-pop-in 140ms var(--ease, ease) both;
+}
+.mm-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  max-height: 320px;
+  min-width: 260px;
+  max-width: 460px;
+  padding: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-2) transparent;
+}
+.mm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  line-height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  transition: background 120ms var(--ease, ease), color 120ms var(--ease, ease);
+}
+.mm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--bg-3);
+  color: var(--text);
+}
+.mm-editor .cm-completionIcon {
+  display: none;
+}
+.mm-editor .cm-completionLabel {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-editor .cm-completionMatchedText {
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 600;
+}
+.mm-editor .cm-completionDetail {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--text-3);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-editor .cm-tooltip.cm-completionInfo {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-editor .cm-tooltip.cm-tooltip-autocomplete { animation: none; }
+}
+
+/* ---------- slash menu icons ---------- */
+.mm-editor .cm-mm-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-3);
+  color: var(--text-2);
+  flex: none;
+}
+.mm-editor .cm-tooltip-autocomplete li[aria-selected] .cm-mm-icon {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.mm-editor .cm-tooltip-autocomplete .cm-completionDetail {
+  margin-left: auto;
+  padding-left: 16px;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* ---------- live preview (Edit mode) ---------- */
+.mm-editor.cm-live .cm-lp-h { padding-top: 0.35em; }
+.mm-editor.cm-live .cm-lp-h1 { padding-top: 0.6em; }
+.mm-editor.cm-live .cm-lp-h2 { padding-top: 0.45em; }
+
+.mm-editor .cm-lp-highlight {
+  background: color-mix(in srgb, var(--warning) 26%, transparent);
+  border-radius: 3px;
+  padding: 0 1px;
+  color: var(--text);
+}
+.mm-editor .cm-lp-color * { color: inherit !important; }
+
+.mm-editor .cm-lp-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.mm-editor .cm-lp-link * { color: inherit !important; }
+.mm-editor .cm-mod-held .cm-lp-link { cursor: pointer; text-decoration-color: var(--accent); }
+
+.mm-editor.cm-live .cm-lp-quote {
+  border-left: 2px solid var(--border-2);
+  padding-left: 14px !important;
+  color: var(--text-2);
+}
+
+.mm-editor .cm-lp-bullet {
+  display: inline-block;
+  width: 1.1em;
+  color: var(--text-3);
+  text-align: center;
+  font-weight: 700;
+}
+
+.mm-editor .cm-lp-check {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin: 0 7px 0 1px;
+  vertical-align: -2px;
+  border: 1.5px solid var(--border-2);
+  border-radius: 5px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 220ms var(--spring);
+}
+.mm-editor .cm-lp-check:hover { border-color: var(--accent); }
+.mm-editor .cm-lp-check:active { transform: scale(0.88); }
+.mm-editor .cm-lp-check.is-checked {
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+  border-color: var(--accent);
+}
+.mm-editor .cm-lp-done { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--border-2); }
+
+.mm-editor .cm-lp-hr {
+  display: inline-block;
+  width: 100%;
+  height: 1px;
+  vertical-align: middle;
+  background: var(--border-2);
+}
+
+.mm-editor .cm-lp-image { display: inline-block; max-width: 100%; padding: 6px 0; cursor: text; }
+.mm-editor .cm-lp-image img { display: block; max-width: 100%; max-height: 520px; border-radius: var(--radius); }
+.mm-editor .cm-lp-image.is-broken::after { content: "Image not found"; font-size: 12px; color: var(--text-3); }
+
+.mm-editor.cm-live .cm-lp-center { text-align: center; }
+.mm-editor.cm-live .cm-lp-tagline { font-size: 0; line-height: 0; height: 6px; overflow: hidden; }
+
+/* Frontmatter pill */
+.mm-editor .cm-lp-props {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 10px;
+  font-size: 12.5px;
+  color: var(--text-3);
+  cursor: pointer;
+  user-select: none;
+}
+.mm-editor .cm-lp-props-pill {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-weight: 500;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mm-editor .cm-lp-props:hover .cm-lp-props-pill { border-color: var(--border-2); color: var(--text); }
+.mm-editor .cm-lp-props-keys { font-family: var(--font-mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Rendered blocks (diagram, chart, csv, table, math) */
+.mm-editor .cm-lp-block {
+  position: relative;
+  margin: 4px 0;
+  border-radius: var(--radius-lg);
+  cursor: text;
+  transition: box-shadow var(--dur) var(--ease);
+}
+.mm-editor .cm-lp-block:hover { box-shadow: 0 0 0 1px var(--border-2); }
+.mm-editor .cm-lp-block > .md-body {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  font-size: 1em;
+  background: transparent;
+}
+.mm-editor .cm-lp-block > .md-body > * { animation: none !important; margin-top: 0; margin-bottom: 0; }
+.mm-editor .cm-lp-block > .md-body .md-props { display: none; }
+.mm-editor .cm-lp-math { padding: 10px 0; text-align: center; overflow-x: auto; }
+.mm-editor .cm-lp-imath { padding: 0 1px; }
+.mm-editor.cm-live .cm-lp-callout {
+  --tone: var(--accent);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--tone) 70%, transparent);
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+.mm-editor.cm-live .cm-lp-callout.tone-info { --tone: var(--info); }
+.mm-editor.cm-live .cm-lp-callout.tone-success { --tone: var(--success); }
+.mm-editor.cm-live .cm-lp-callout.tone-warning { --tone: var(--warning); }
+.mm-editor.cm-live .cm-lp-callout.tone-danger { --tone: var(--danger); }
+.mm-editor.cm-live .cm-lp-callout-title { font-weight: 600; padding-top: 6px !important; border-top-right-radius: var(--radius); }
+.mm-editor.cm-live .cm-lp-callout:not(.cm-lp-callout-title) + .cm-line:not(.cm-lp-callout) { margin-top: 0; }
+.mm-editor .cm-lp-co-label {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 16%, transparent);
+  color: var(--tone, var(--accent));
+  font-size: 0.7em;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+  line-height: 1.7;
+}

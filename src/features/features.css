@@ -1,0 +1,569 @@
+/* src/features/*: tasks, capture, starred, history, focus. Uses only design tokens (DESIGN.md). */
+
+/* ---------- sidebar: nav badge + starred ---------- */
+.sb-nav .nav-badge {
+  font-style: normal;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sb-nav button.has-badge kbd {
+  display: none;
+}
+.star-sec {
+  margin-bottom: 8px;
+}
+.star-list {
+  display: flex;
+  flex-direction: column;
+}
+.star-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px 0 10px;
+  margin: 0 4px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  text-align: left;
+  position: relative;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.star-row .ic {
+  flex: none;
+  color: var(--accent);
+  opacity: 0.85;
+}
+.star-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.star-row:hover {
+  background: var(--bg-3);
+  color: var(--text);
+}
+.star-row.active {
+  background: var(--bg-3);
+  color: var(--text);
+}
+body.is-touch .star-row {
+  min-height: 40px;
+  font-size: 14.5px;
+}
+
+/* ---------- quick capture ---------- */
+.capture-modal {
+  width: min(560px, calc(100vw - 32px));
+}
+.capture-text {
+  width: 100%;
+  min-height: 120px;
+  max-height: 46vh;
+  resize: vertical;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-2);
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 var(--font-ui);
+  outline: none;
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.capture-text:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.capture-dests {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.capture-dests button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--text-2);
+  font-weight: 500;
+  font-size: 12.5px;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.capture-dests button:hover {
+  color: var(--text);
+}
+.capture-dests button.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.capture-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.capture-modal .btn kbd {
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  border: 0;
+}
+body.is-touch .capture-dests button,
+body.is-touch .capture-modal .btn {
+  height: 44px;
+}
+body.is-touch .capture-modal .btn kbd {
+  display: none;
+}
+.capture-fab {
+  display: none;
+}
+body.is-touch .capture-fab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 7;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow);
+  transition: transform 160ms var(--spring), opacity var(--dur);
+}
+body.is-touch .capture-fab:active {
+  transform: scale(0.92);
+}
+body.focus-mode .capture-fab {
+  display: none;
+}
+
+/* ---------- tasks ---------- */
+.tasks-sheet {
+  height: min(780px, 86vh);
+}
+.tasks-sheet .modal-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  padding-bottom: 0;
+}
+.tasks-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-2);
+  background: var(--bg);
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.tasks-add:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.tasks-add .ta-ic {
+  color: var(--text-3);
+  display: flex;
+}
+.ta-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+.tasks-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 6px;
+}
+.tasks-filter {
+  flex: 1;
+  height: 32px;
+}
+.tasks-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -20px;
+  padding: 0 12px 20px;
+}
+.tasks-empty {
+  padding: 40px 12px;
+  text-align: center;
+  color: var(--text-3);
+}
+.tasks-group {
+  margin-top: 10px;
+}
+.tg-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 8px 4px;
+  background: var(--bg-2);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+.tasks-group.overdue .tg-head {
+  color: var(--danger);
+}
+.tg-head .n {
+  font-weight: 500;
+  color: var(--text-3);
+}
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding-left: calc(var(--ind, 0) * 6px);
+  border-radius: var(--radius);
+  transition: background-color var(--dur) var(--ease), opacity 300ms var(--ease);
+  animation: fadein 160ms var(--ease);
+}
+.task-row:hover {
+  background: var(--bg-3);
+}
+.task-box {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  border-radius: var(--radius);
+  transition: color var(--dur), transform 160ms var(--spring);
+}
+.task-box:hover {
+  color: var(--accent);
+}
+.task-box:active {
+  transform: scale(0.88);
+}
+.task-row.done .task-box {
+  color: var(--success);
+}
+.task-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 10px 7px 0;
+  text-align: left;
+}
+.task-text {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  transition: color var(--dur);
+}
+.task-row.done .task-text {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-3);
+}
+.task-text code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--accent-2);
+}
+.task-text .tl {
+  color: var(--accent-text);
+}
+.task-text .tt {
+  color: var(--text-2);
+}
+.task-sub {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-3);
+  min-width: 0;
+}
+.task-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.due {
+  flex: none;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--text-2);
+  font-weight: 500;
+  line-height: 18px;
+}
+.task-row:hover .due {
+  background: var(--bg-4);
+}
+.due.overdue {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+.due.today {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ---------- version history ---------- */
+.hist-modal {
+  width: min(980px, calc(100vw - 32px));
+  height: min(760px, 86vh);
+}
+.hist-modal .modal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.hist {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 14px;
+}
+.hist-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 4px;
+}
+.hist-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  text-align: left;
+  position: relative;
+  transition: background-color var(--dur) var(--ease);
+}
+.hist-item:hover {
+  background: var(--bg-3);
+}
+.hist-item.sel {
+  background: var(--bg-3);
+}
+.hist-item.sel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.hist-item .hw {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.hist-item .hs {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+.hist-item .hs.ai {
+  color: var(--accent-text);
+}
+.hist-view {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hist-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.hist-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.hist-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 10px 0;
+  font: 12.5px/1.6 var(--font-mono);
+  color: var(--text-2);
+}
+.hist-legend {
+  display: flex;
+  gap: 14px;
+  padding: 0 14px 8px;
+  font: 11.5px var(--font-ui);
+}
+.hist-legend .old {
+  color: var(--danger);
+}
+.hist-legend .cur {
+  color: var(--success);
+}
+.dl {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0 14px 0 8px;
+}
+.dl .sg {
+  display: inline-block;
+  width: 16px;
+  color: var(--text-3);
+  user-select: none;
+}
+.dl.old {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--text);
+}
+.dl.old .sg {
+  color: var(--danger);
+}
+.dl.cur {
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--text);
+}
+.dl.cur .sg {
+  color: var(--success);
+}
+.dl.gap {
+  color: var(--text-3);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  padding: 4px 24px;
+}
+.hist-same {
+  padding: 24px;
+  text-align: center;
+  font-family: var(--font-ui);
+  color: var(--text-3);
+}
+.hist-full {
+  margin: 0;
+  padding: 0 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  color: var(--text);
+}
+@media (max-width: 680px) {
+  .hist {
+    grid-template-columns: 1fr;
+    grid-template-rows: 150px 1fr;
+  }
+}
+
+/* ---------- focus mode + typewriter ---------- */
+body.focus-mode .sidebar,
+body.focus-mode .resizer,
+body.focus-mode .dock,
+body.focus-mode .rpanel {
+  display: none !important;
+}
+body.focus-mode .topbar {
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
+}
+body.focus-mode .topbar:hover,
+body.focus-mode .topbar:focus-within {
+  opacity: 1;
+}
+body.focus-mode .cm-editor.cm-focused .cm-line {
+  transition: opacity 240ms var(--ease);
+}
+body.focus-mode .cm-editor.cm-focused .cm-line:not(.cm-activeLine) {
+  opacity: 0.4;
+}
+.focus-count,
+.focus-exit {
+  display: none;
+}
+body.focus-mode .focus-count {
+  display: block;
+  position: absolute;
+  right: 18px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 6;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-2) 85%, transparent);
+  backdrop-filter: blur(16px);
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+body.focus-mode .focus-count:empty {
+  display: none;
+}
+body.focus-mode .focus-exit {
+  display: inline-flex;
+  position: absolute;
+  left: 14px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 6;
+  opacity: 0.5;
+}
+body.focus-mode .focus-exit:hover {
+  opacity: 1;
+}
+body.is-touch.focus-mode .focus-exit {
+  width: 44px;
+  height: 44px;
+  opacity: 0.8;
+}
+body.typewriter .editor-host {
+  padding-bottom: 45vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-row,
+  .capture-fab,
+  body.focus-mode .topbar {
+    animation: none;
+    transition: none;
+  }
+}

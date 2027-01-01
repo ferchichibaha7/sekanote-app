@@ -1,0 +1,709 @@
+/* Handwriting layer over the reading pane. Theme tokens only (see src/DESIGN.md). */
+
+/* The pane becomes a stacking context so the highlighter layer can sit *under* the text
+   (z-index -1) while still above the pane's background. */
+.preview-pane.ink-host {
+  isolation: isolate;
+}
+
+.ink-sticky {
+  position: sticky;
+  top: 0;
+  left: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.ink-sticky.ink-under-sticky {
+  z-index: -1;
+}
+.ink-sticky canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+}
+.ink-sticky.on .ink-live {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+.ink-live[data-tool="eraser"] {
+  cursor: none !important;
+}
+.ink-live[data-tool="text"] {
+  cursor: text !important;
+}
+.ink-live[data-tool="lasso"] {
+  cursor: default !important;
+}
+.preview-pane.inking {
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: contain;
+}
+.preview-pane.inking .md-body a {
+  pointer-events: none;
+}
+
+/* ---------- fixed page layout (page.ts): the note as a sheet of paper ----------
+   The text column is laid out at --ink-page-w (the same on every device) and the whole sheet is
+   scaled with `scale` (not `transform`, so the page's entrance animation still composes). */
+.preview-pane .page.ink-paper {
+  --zoom: 1; /* typography is part of the page geometry; zoom scales the sheet instead */
+  box-sizing: content-box;
+  width: var(--ink-page-w) !important;
+  max-width: none !important;
+  padding: 44px var(--ink-pad) 160px !important;
+  margin: 0 0 var(--ink-mb, 0) var(--ink-ml, 0) !important;
+  transform-origin: 0 0;
+  scale: var(--ink-k, 1);
+}
+.ink-sheet {
+  overflow-x: clip;
+  min-width: 100%;
+}
+.preview-pane.ink-hscroll {
+  overflow-x: auto;
+}
+/* Paper backgrounds: drawn under the text column, edge to edge of the sheet. */
+.page.ink-paper .preview-inner {
+  margin: 0 calc(-1 * var(--ink-pad));
+  padding: 0 var(--ink-pad) 240px;
+}
+.preview-inner.ink-bg {
+  border-radius: 2px;
+}
+:root {
+  --ink-rule: color-mix(in srgb, var(--text) 11%, transparent);
+  --ink-dot: color-mix(in srgb, var(--text) 26%, transparent);
+  --ink-margin: color-mix(in srgb, #e5484d 42%, transparent);
+}
+:root[data-theme="dark"] {
+  --ink-rule: color-mix(in srgb, var(--text) 10%, transparent);
+  --ink-dot: color-mix(in srgb, var(--text) 22%, transparent);
+  --ink-margin: color-mix(in srgb, #e5484d 50%, transparent);
+}
+
+/* Cached ink tiles: positioned in the pane's content, so they scroll with the text natively. */
+.ink-tiles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.ink-tiles canvas {
+  position: absolute;
+  left: 0;
+  display: block;
+}
+/* Highlighter: under the text, flat translucent ink (overlaps don't darken). */
+.ink-tiles.under,
+.ink-hl-live {
+  opacity: 0.42;
+}
+.ink-tiles.under {
+  z-index: -1;
+}
+:root[data-theme="dark"] .ink-tiles.under,
+:root[data-theme="dark"] .ink-hl-live {
+  opacity: 0.36;
+}
+
+/* ---------- text boxes: same typography as the rendered note ---------- */
+.ink-texts {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.ink-text.md-body {
+  position: absolute;
+  width: max-content;
+  min-width: 2ch;
+  padding: 0 4px;
+  margin: 0 -4px;
+  border-radius: 6px;
+  outline: none;
+  caret-color: var(--accent);
+  overflow-wrap: break-word;
+  /* .md-body defaults that make no sense for a floating box */
+  padding-bottom: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ink-text.md-body > * {
+  animation: none;
+}
+.ink-text.md-body > :last-child {
+  margin-bottom: 0;
+}
+.ink-text.md-body > :first-child {
+  margin-top: 0;
+}
+/* Orphaned ink: its block was deleted from the note. Kept (dimmed) at its last position. */
+.ink-text.orphan:not(.editing) {
+  opacity: 0.35;
+}
+.ink-text.plain,
+.ink-text.editing {
+  white-space: pre-wrap;
+}
+.ink-text[data-font="serif"] {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+.ink-text[data-font="mono"] {
+  font-family: var(--font-mono);
+}
+.ink-text[data-font="hand"] {
+  font-family: "Segoe Print", "Bradley Hand", "Comic Neue", cursive;
+}
+.ink-text:empty::before {
+  content: "Type… (Markdown works)";
+  color: var(--text-3);
+}
+.ink-text.editing {
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+}
+.ink-text.selected {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.ink-texts.moving .ink-text.selected {
+  opacity: 0.85;
+}
+
+/* ---------- toolbar ----------
+   Never scrolls sideways: layer.ts fitBar() picks wide / .mid / .narrow from what fits. */
+.ink-bar {
+  --ink-hit: 40px;
+  position: absolute;
+  top: 10px;
+  left: 6px;
+  right: 6px;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px;
+  border-radius: 15px;
+  color: var(--text-2);
+  background: var(--glass, var(--bg-2));
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px) scale(0.98);
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 0s 180ms;
+}
+.ink-sticky:not(.on) .ink-bar {
+  display: none; /* keeps the hidden bar out of the pane's scroll width */
+}
+.ink-sticky.on .ink-bar {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 220ms var(--ease), transform 340ms var(--spring), visibility 0s;
+}
+@media (pointer: coarse) {
+  .ink-bar {
+    --ink-hit: 44px;
+  }
+}
+/* Phones: 40px targets so everything that matters fits in one row. */
+.ink-bar.narrow {
+  --ink-hit: 40px;
+}
+.ink-bar.tiny {
+  --ink-hit: 35px;
+}
+.ink-bar.tiny .ink-done {
+  min-width: 0;
+  padding: 0 8px;
+}
+.ink-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+}
+.ink-group.dim,
+.ink-pop-sizes.dim,
+.ink-pop-colors.dim,
+.ink-seg.dim {
+  opacity: 0.35;
+}
+.ink-div {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin: 0 3px;
+  background: var(--border-2);
+}
+.ink-btn,
+.ink-size {
+  flex: none;
+  width: var(--ink-hit);
+  height: var(--ink-hit);
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  position: relative;
+  transition: color 140ms var(--ease), background-color 140ms var(--ease), transform 120ms var(--ease);
+}
+.ink-bar .ink-size {
+  width: calc(var(--ink-hit) - 6px);
+}
+@media (hover: hover) {
+  .ink-btn:hover,
+  .ink-size:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--bg-4) 70%, transparent);
+  }
+}
+.ink-btn:active,
+.ink-size:active {
+  transform: scale(0.9);
+}
+.ink-btn.on,
+.ink-size.on {
+  color: var(--text);
+  background: var(--bg-4);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+}
+.ink-tools .ink-btn.on,
+.ink-pop[data-pop="tools"] .ink-btn.on {
+  color: var(--accent-text);
+}
+.ink-btn[disabled] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.ink-btn[data-tool="eraser"].precise::after,
+.ink-bg-btn.set::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* "More tools": a small corner mark says it opens a popover. */
+.ink-tools-more::before {
+  content: "";
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  border: 3px solid transparent;
+  border-right-color: currentColor;
+  border-bottom-color: currentColor;
+  opacity: 0.7;
+}
+.ink-size i {
+  display: block;
+  border-radius: 50%;
+  transition: width 160ms var(--ease), height 160ms var(--ease);
+}
+.ink-swatch {
+  flex: none;
+  width: calc(var(--ink-hit) - 10px);
+  height: var(--ink-hit);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+}
+.ink-swatch::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+  transition: transform 160ms var(--spring), box-shadow 160ms var(--ease);
+}
+@media (hover: hover) {
+  .ink-swatch:hover::before {
+    transform: scale(1.12);
+  }
+}
+.ink-swatch.on::before {
+  box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 3.5px var(--c);
+}
+.ink-swatch.auto::before {
+  background: conic-gradient(var(--text) 0 50%, var(--bg) 0 100%);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+}
+.ink-swatch.auto.on::before {
+  box-shadow: inset 0 0 0 1px var(--border-2), 0 0 0 2px var(--bg-2), 0 0 0 3.5px var(--text-2);
+}
+.ink-swatch.custom::before {
+  background: conic-gradient(#ff6a3d, #f5b83d, #4cc38a, #5ba4f5, #e879a6, #ff6a3d);
+}
+.ink-swatch.custom.on::before {
+  background: var(--c);
+}
+.ink-swatch.custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+/* Style button: the current colour at the current size. */
+.ink-style-btn,
+.ink-tools-more {
+  display: none;
+}
+.ink-style-btn i {
+  border-radius: 50%;
+  background: var(--c, var(--text));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent), 0 0 0 2px var(--bg-2), 0 0 0 3px var(--border-2);
+  transition: width 160ms var(--ease), height 160ms var(--ease);
+}
+.ink-style-btn i.ring {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
+.ink-collapse svg {
+  transition: transform 200ms var(--ease);
+  transform: rotate(180deg);
+}
+.ink-bar.collapsed .ink-collapse svg {
+  transform: none;
+}
+/* Done: solid accent with the theme's on-accent text colour (>= 5:1 in both themes). */
+.ink-done {
+  flex: none;
+  height: calc(var(--ink-hit) - 4px);
+  min-width: 56px;
+  margin-left: 3px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font: 600 14px/1 var(--font-ui);
+  letter-spacing: -0.005em;
+  color: var(--on-accent);
+  background: var(--accent);
+  transition: opacity 140ms var(--ease), transform 120ms var(--ease);
+}
+@media (hover: hover) {
+  .ink-done:hover {
+    opacity: 0.88;
+  }
+}
+.ink-done:active {
+  transform: scale(0.95);
+}
+
+/* mid: colours and sizes fold into the style button. */
+.ink-bar.mid .ink-colors,
+.ink-bar.mid .ink-sizes,
+.ink-bar.narrow .ink-colors,
+.ink-bar.narrow .ink-sizes {
+  display: none;
+}
+.ink-bar.mid .ink-style-btn,
+.ink-bar.narrow .ink-style-btn {
+  display: inline-flex;
+}
+/* narrow: secondary tools in a popover; background, collapse in ⋯. */
+.ink-bar.narrow .ink-tools .sec,
+.ink-bar.narrow .ink-bg-btn,
+.ink-bar.narrow .ink-div,
+.ink-bar.narrow:not(.collapsed) .ink-collapse {
+  display: none;
+}
+.ink-bar.narrow .ink-tools-more {
+  display: inline-flex;
+}
+.ink-pops:not(.narrow) .narrow-only {
+  display: none;
+}
+/* Collapsed: only the active tool, its style, expand and Done. */
+.ink-bar.collapsed .ink-tools .ink-btn:not(.on),
+.ink-bar.collapsed .ink-tools-more,
+.ink-bar.collapsed .ink-colors,
+.ink-bar.collapsed .ink-sizes,
+.ink-bar.collapsed .ink-bg-btn,
+.ink-bar.collapsed .ink-acts,
+.ink-bar.collapsed .ink-div {
+  display: none;
+}
+.ink-bar.collapsed .ink-tools .ink-btn.on:not(.ink-tools-more) {
+  display: inline-flex;
+}
+.ink-bar.collapsed .ink-style-btn,
+.ink-bar.collapsed .ink-collapse {
+  display: inline-flex;
+}
+
+/* ---------- popovers ---------- */
+.ink-pops {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.ink-pop {
+  --ink-hit: 40px;
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px;
+  color: var(--text-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  animation: ink-pop 240ms var(--spring);
+}
+@media (pointer: coarse) {
+  .ink-pop {
+    --ink-hit: 44px;
+  }
+}
+.ink-pop[hidden] {
+  display: none;
+}
+.ink-pop-style {
+  flex-direction: column;
+  gap: 6px;
+}
+.ink-pop-sizes {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.ink-pop-colors {
+  display: grid;
+  grid-template-columns: repeat(5, var(--ink-hit));
+  gap: 2px;
+}
+.ink-swatch.big {
+  width: var(--ink-hit);
+  height: var(--ink-hit);
+}
+.ink-swatch.big::before {
+  width: 26px;
+  height: 26px;
+}
+/* Background chooser: live previews (the same CSS as the page) + spacing. */
+.ink-pop-bg {
+  flex-direction: column;
+  gap: 8px;
+  width: min(330px, calc(100vw - 24px));
+}
+.ink-bg-opts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.ink-bg-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  color: var(--text-2);
+  font: 500 11px/1.15 var(--font-ui);
+  text-align: center;
+  min-height: 44px;
+}
+.ink-bg-opt i {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background-color: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+}
+.ink-bg-opt.on {
+  color: var(--text);
+}
+.ink-bg-opt.on i {
+  box-shadow: inset 0 0 0 1px var(--border-2), 0 0 0 2px var(--bg-2), 0 0 0 3.5px var(--accent);
+}
+@media (hover: hover) {
+  .ink-bg-opt:hover {
+    background: var(--bg-4);
+  }
+}
+.ink-seg {
+  display: flex;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--bg-3, var(--bg-4));
+}
+.ink-seg button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--text-2);
+  font: 500 13px/1 var(--font-ui);
+}
+.ink-seg button.on {
+  color: var(--text);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.15));
+}
+.ink-pop-menu {
+  flex-direction: column;
+  min-width: 230px;
+  padding: 6px;
+}
+.ink-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--ink-hit);
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--text);
+  font: 500 14px/1.2 var(--font-ui);
+  text-align: left;
+}
+.ink-row svg {
+  color: var(--text-2);
+}
+.ink-row span {
+  flex: 1;
+}
+@media (hover: hover) {
+  .ink-row:hover {
+    background: var(--bg-4);
+  }
+}
+.ink-row.danger,
+.ink-row.danger svg {
+  color: var(--danger);
+}
+.ink-check {
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--bg-4);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+  position: relative;
+  transition: background-color 160ms var(--ease);
+}
+.ink-check::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform 180ms var(--spring), background-color 160ms var(--ease);
+}
+.ink-row.checked .ink-check {
+  background: var(--accent);
+  box-shadow: none;
+}
+.ink-row.checked .ink-check::after {
+  transform: translateX(14px);
+  background: var(--on-accent);
+}
+@keyframes ink-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+/* selection actions */
+.ink-sel-pill {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  animation: ink-pop 220ms var(--spring);
+}
+.ink-sel-pill[hidden] {
+  display: none;
+}
+.ink-sel-pill button {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  .ink-sel-pill button:hover {
+    color: var(--text);
+    background: var(--bg-4);
+  }
+  .ink-sel-pill button[data-sel="del"]:hover {
+    color: var(--danger);
+  }
+}
+
+.dock [data-dock="ink"].on {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-bar,
+  .ink-pop,
+  .ink-sel-pill {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Ruled paper: text blocks keep whole-line spacing so every line of text sits on a rule. */
+.md-body.ink-ruled > * { margin-top: 0; margin-bottom: var(--ink-lh); }
+.md-body.ink-ruled p,
+.md-body.ink-ruled li,
+.md-body.ink-ruled li > p { line-height: var(--ink-lh); }
+.md-body.ink-ruled li { margin: 0; }
+.md-body.ink-ruled li > p,
+.md-body.ink-ruled li > ul,
+.md-body.ink-ruled li > ol { margin: 0; }
+.md-body.ink-ruled :is(h2, h3, h4, h5, h6) { line-height: var(--ink-lh); margin: var(--ink-lh) 0 0; padding-bottom: 0; }
+.md-body.ink-ruled h1 { line-height: calc(var(--ink-lh) * 2); margin: var(--ink-lh) 0 0; padding-bottom: 0; }
+.md-body.ink-ruled > :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+.md-body.ink-ruled :is(h1, h2, h3, h4, h5, h6) + * { margin-top: 0; }
